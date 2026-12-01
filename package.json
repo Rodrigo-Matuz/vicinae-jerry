@@ -1,0 +1,56 @@
+{
+	"$schema": "https://raw.githubusercontent.com/vicinaehq/vicinae/refs/heads/main/extra/schemas/extension.json",
+	"name": "jerry",
+	"title": "Jerry",
+	"description": "Search, browse, and watch anime via a headless Jerry backend, with native cover-art previews",
+	"categories": ["Media"],
+	"license": "MIT",
+	"author": "matuz",
+	"contributors": [],
+	"pastContributors": [],
+	"icon": "extension_icon.png",
+	"commands": [
+		{
+			"name": "search-anime",
+			"title": "Search Anime",
+			"description": "Search AniList for anime and browse cover art",
+			"mode": "view"
+		}
+	],
+	"preferences": [
+		{
+			"name": "jerryBinaryPath",
+			"title": "Jerry binary path",
+			"description": "Path to the forked jerry executable (must support --search-json / --episodes-json / --play)",
+			"type": "textfield",
+			"default": "jerry",
+			"required": false
+		},
+		{
+			"name": "defaultProvider",
+			"title": "Default provider",
+			"description": "Streaming provider used to resolve episodes and playback links",
+			"type": "dropdown",
+			"data": [
+				{ "title": "AllAnime", "value": "allanime" },
+				{ "title": "Aniwatch (hianime)", "value": "aniwatch" },
+				{ "title": "HDRezka", "value": "hdrezka" },
+				{ "title": "AniWorld", "value": "aniworld" },
+				{ "title": "Crunchyroll", "value": "crunchyroll" }
+			],
+			"default": "allanime",
+			"required": false
+		}
+	],
+	"scripts": {
+		"build": "vici build",
+		"dev": "vici develop"
+	},
+	"dependencies": {
+		"@vicinae/api": "^0.31.0"
+	},
+	"devDependencies": {
+		"@types/node": "^22.0.0",
+		"typescript": "^5.9.2"
+	}
+}
