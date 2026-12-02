@@ -1,4 +1,4 @@
-import { Action, ActionPanel, Color, Icon, List, showToast, Toast } from "@vicinae/api";
+import { Action, ActionPanel, Color, Icon, List, closeMainWindow, showToast, Toast } from "@vicinae/api";
 import { useEffect, useState } from "react";
 import { JerryCliExecError, getEpisodes, play } from "./lib/jerry-cli";
 import type { EpisodeCandidate, EpisodesResult } from "./lib/types";
@@ -79,6 +79,11 @@ export default function EpisodeList({ mediaId, title, provider, initialEpisode }
 			});
 			toast.style = Toast.Style.Success;
 			toast.title = `Playing episode ${episodeNumber}`;
+			// mpv launched successfully (play() only resolves once jerry's
+			// --play has survived its startup grace period without erroring) --
+			// get out of the way instead of leaving the user to mash Escape
+			// back through the episode list -> candidate list -> search grid.
+			await closeMainWindow();
 		} catch (err) {
 			toast.style = Toast.Style.Failure;
 			toast.title = "Playback failed";
