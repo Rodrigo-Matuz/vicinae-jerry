@@ -1,4 +1,4 @@
-import { Action, ActionPanel, Icon, List, showToast, Toast } from "@vicinae/api";
+import { Action, ActionPanel, Color, Icon, List, showToast, Toast } from "@vicinae/api";
 import { useEffect, useState } from "react";
 import { JerryCliExecError, getEpisodes, play } from "./lib/jerry-cli";
 import type { EpisodeCandidate, EpisodesResult } from "./lib/types";
@@ -7,6 +7,10 @@ interface Props {
 	mediaId: number;
 	title: string;
 	provider?: string;
+	/** Jump the episode-number list's selection to this episode (e.g. from
+	 * AniList's "continue watching" nextEpisode), instead of defaulting to
+	 * episode 1 / top of the list. */
+	initialEpisode?: number;
 }
 
 function errorMessage(err: unknown): string {
@@ -23,7 +27,7 @@ function errorMessage(err: unknown): string {
  * from 1..episodeCount. See docs/plan.md §1.3/§2.2 for the schema notes and
  * why a true per-episode list isn't available from AllAnime.
  */
-export default function EpisodeList({ mediaId, title, provider }: Props) {
+export default function EpisodeList({ mediaId, title, provider, initialEpisode }: Props) {
 	const [data, setData] = useState<EpisodesResult | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
 	const [selectedShowId, setSelectedShowId] = useState<string | null>(null);
@@ -96,6 +100,7 @@ export default function EpisodeList({ mediaId, title, provider }: Props) {
 					data?.candidates.map((c) => (
 						<List.Item
 							key={c.providerShowId}
+							id={c.providerShowId}
 							title={c.title}
 							subtitle={
 								c.episodeCount != null ? `${c.episodeCount} episodes` : undefined
@@ -132,8 +137,19 @@ export default function EpisodeList({ mediaId, title, provider }: Props) {
 				episodeNumbers.map((n) => (
 					<List.Item
 						key={n}
+						id={String(n)}
 						title={`Episode ${n}`}
 						icon={Icon.Play}
+						// `List` has no built-in "scroll to / preselect this item"
+						// prop, so the best available signal for "this is where
+						// you left off" is the `active` dot + a Next Up tag —
+						// both visible without needing focus/selection at all.
+						active={n === initialEpisode}
+						accessories={
+							n === initialEpisode
+								? [{ tag: { value: "Next Up", color: Color.Green } }]
+								: undefined
+						}
 						actions={
 							<ActionPanel>
 								<Action

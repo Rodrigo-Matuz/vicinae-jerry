@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import { getPreferenceValues } from "@vicinae/api";
 import type {
 	AnimeSearchResult,
+	ContinueWatchingEntry,
 	EpisodesResult,
 	JerryCliError,
 	PlaybackTarget,
@@ -25,7 +26,7 @@ function binaryPath(): string {
 
 export function defaultProvider(): string {
 	const prefs = getPreferenceValues<JerryPreferences>();
-	return prefs.defaultProvider?.trim() || "allanime";
+	return prefs.defaultProvider?.trim() || "miruro";
 }
 
 class JerryCliExecError extends Error {
@@ -73,7 +74,9 @@ export async function searchAnime(query: string): Promise<AnimeSearchResult[]> {
 
 /**
  * Non-interactive episode-candidate resolution via `--episodes-json`.
- * Currently allanime-only on the fork side; other providers return a
+ * Defaults to miruro on the fork side; allanime is kept as a legacy fallback
+ * (it breaks whenever AllAnime rotates its AES key, which was the reason
+ * for moving to miruro as the default). Other providers return a
  * JerryCliError which surfaces as a thrown JerryCliExecError here.
  */
 export async function getEpisodes(
@@ -87,6 +90,19 @@ export async function getEpisodes(
 		"--provider",
 		provider,
 	]);
+}
+
+/**
+ * Non-interactive AniList "continue watching" list (CURRENT/REPEATING)
+ * via the fork's `--continue-json` flag. Requires the user to already have
+ * an AniList token cached by jerry (either from a prior interactive run,
+ * or jerry will prompt on stdin the first time this is called from a
+ * terminal -- it CANNOT prompt when spawned headlessly by Vicinae, so a
+ * missing-token error here should be surfaced as "run `jerry` once
+ * interactively to sign in to AniList").
+ */
+export async function getContinueWatching(): Promise<ContinueWatchingEntry[]> {
+	return runJerryJson<ContinueWatchingEntry[]>(["--continue-json"]);
 }
 
 /**

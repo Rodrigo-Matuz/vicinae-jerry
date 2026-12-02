@@ -15,6 +15,12 @@
 			"title": "Search Anime",
 			"description": "Search AniList for anime and browse cover art",
 			"mode": "view"
+		},
+		{
+			"name": "continue-watching",
+			"title": "Continue Watching",
+			"description": "Resume anime from your AniList Current/Repeating list",
+			"mode": "view"
 		}
 	],
 	"preferences": [
@@ -32,13 +38,14 @@
 			"description": "Streaming provider used to resolve episodes and playback links",
 			"type": "dropdown",
 			"data": [
-				{ "title": "AllAnime", "value": "allanime" },
+				{ "title": "Miruro", "value": "miruro" },
+				{ "title": "AllAnime (legacy, breaks often)", "value": "allanime" },
 				{ "title": "Aniwatch (hianime)", "value": "aniwatch" },
 				{ "title": "HDRezka", "value": "hdrezka" },
 				{ "title": "AniWorld", "value": "aniworld" },
 				{ "title": "Crunchyroll", "value": "crunchyroll" }
 			],
-			"default": "allanime",
+			"default": "miruro",
 			"required": false
 		}
 	],

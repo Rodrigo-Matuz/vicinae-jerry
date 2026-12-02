@@ -53,3 +53,16 @@ export interface PlaybackTarget {
 	episodesTotal: number | null;
 	translationType?: "sub" | "dub";
 }
+
+// Mirrors jerry.sh's continue_watching_json() output (AniList
+// MediaListCollection status_in:[CURRENT,REPEATING]).
+export interface ContinueWatchingEntry {
+	mediaId: number;
+	title: string;
+	progress: number;
+	episodes: number | null;
+	nextEpisode: number;
+	coverUrl: string;
+	coverColor: string | null;
+	status: AnimeStatus;
+}

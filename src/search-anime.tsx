@@ -174,12 +174,26 @@ function AnimeActions({ anime }: { anime: GridAnime }) {
 export default function SearchAnime() {
 	const [query, setQuery] = useState("");
 	const { results, isLoading } = useAnimeSearch(query);
+	const [selectedId, setSelectedId] = useState<string | null>(null);
+
+	const selected = results.find((a) => String(a.mediaId) === selectedId);
+	// Vicinae's grid highlight can be subtle, and jumping between a search
+	// box and a 5-wide grid makes it easy to lose track of which cell has
+	// focus (the "pick blind, check, go back and recount" problem). Mirror
+	// the focused item's title/year into the navigation title bar -- always
+	// visible, always matches the current selection exactly -- as a second,
+	// unambiguous signal alongside the grid's own highlight.
+	const navigationTitle = selected
+		? `${selected.title}${selected.year ? ` (${selected.year})` : ""}`
+		: "Search Anime";
 
 	return (
 		<Grid
 			isLoading={isLoading}
 			searchBarPlaceholder="Search anime..."
 			onSearchTextChange={setQuery}
+			onSelectionChange={setSelectedId}
+			navigationTitle={navigationTitle}
 			fit={Grid.Fit.Fill}
 			aspectRatio={"2/3" as Grid.AspectRatio}
 			columns={5}
@@ -194,6 +208,7 @@ export default function SearchAnime() {
 				results.map((anime) => (
 					<Grid.Item
 						key={anime.mediaId}
+						id={String(anime.mediaId)}
 						title={anime.title}
 						subtitle={anime.year ? String(anime.year) : undefined}
 						content={{
