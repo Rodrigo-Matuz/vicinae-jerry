@@ -1,4 +1,14 @@
-import { Action, ActionPanel, Color, Icon, List, closeMainWindow, showToast, Toast } from "@vicinae/api";
+import {
+	Action,
+	ActionPanel,
+	Color,
+	Icon,
+	List,
+	PopToRootType,
+	closeMainWindow,
+	showToast,
+	Toast,
+} from "@vicinae/api";
 import { useEffect, useState } from "react";
 import { JerryCliExecError, getEpisodes, play } from "./lib/jerry-cli";
 import type { EpisodeCandidate, EpisodesResult } from "./lib/types";
@@ -83,7 +93,16 @@ export default function EpisodeList({ mediaId, title, provider, initialEpisode }
 			// --play has survived its startup grace period without erroring) --
 			// get out of the way instead of leaving the user to mash Escape
 			// back through the episode list -> candidate list -> search grid.
-			await closeMainWindow();
+			// Force Immediate: the user's "pop to root" setting may be
+			// Suspended (the default for most extensions, so e.g. clipboard
+			// history reopens where you left off) -- but that would leave
+			// THIS episode list as the root view, so next time the user
+			// opens Vicinae for completely unrelated reasons (launching any
+			// other app) they'd land back on "pick an episode" instead of
+			// the normal search. Playing an episode is a one-shot action,
+			// never something to resume into, so always reset to the root
+			// search regardless of that setting.
+			await closeMainWindow({ popToRootType: PopToRootType.Immediate });
 		} catch (err) {
 			toast.style = Toast.Style.Failure;
 			toast.title = "Playback failed";
