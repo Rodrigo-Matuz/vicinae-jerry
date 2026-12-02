@@ -75,7 +75,7 @@ function useContinueWatching() {
 	return { entries, isLoading };
 }
 
-export default function ContinueWatching() {
+export default function WatchAnime() {
 	const { entries, isLoading } = useContinueWatching();
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -84,7 +84,7 @@ export default function ContinueWatching() {
 		? `${selected.title} — Ep. ${selected.nextEpisode}${
 				selected.episodes ? ` / ${selected.episodes}` : ""
 			}`
-		: "Continue Watching";
+		: "Watch Anime";
 
 	return (
 		<Grid

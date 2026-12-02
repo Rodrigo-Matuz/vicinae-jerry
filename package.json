@@ -11,15 +11,27 @@
 	"icon": "extension_icon.png",
 	"commands": [
 		{
-			"name": "search-anime",
-			"title": "Search Anime",
-			"description": "Search AniList for anime and browse cover art",
+			"name": "watch-anime",
+			"title": "Watch Anime",
+			"description": "Resume anime from your AniList Current/Repeating list, picking up where you left off",
 			"mode": "view"
 		},
 		{
-			"name": "continue-watching",
-			"title": "Continue Watching",
-			"description": "Resume anime from your AniList Current/Repeating list",
+			"name": "watch-new-anime",
+			"title": "Watch New Anime",
+			"description": "Search AniList for an anime you haven't started and browse its episodes",
+			"mode": "view"
+		},
+		{
+			"name": "search-anime-info",
+			"title": "Search Anime Info",
+			"description": "Search AniList and read details about an anime (read-only, no playback)",
+			"mode": "view"
+		},
+		{
+			"name": "update-anime-info",
+			"title": "Update Anime Info",
+			"description": "Edit progress, list status, and score on your AniList anime entries",
 			"mode": "view"
 		}
 	],

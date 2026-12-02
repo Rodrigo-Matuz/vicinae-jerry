@@ -5,11 +5,14 @@ import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
 import { getPreferenceValues } from "@vicinae/api";
 import type {
+	AniListListStatus,
+	AnimeListEntry,
 	AnimeSearchResult,
 	ContinueWatchingEntry,
 	EpisodesResult,
 	JerryCliError,
 	PlaybackTarget,
+	UpdatedListEntry,
 } from "./types";
 
 const execFileAsync = promisify(execFile);
@@ -103,6 +106,39 @@ export async function getEpisodes(
  */
 export async function getContinueWatching(): Promise<ContinueWatchingEntry[]> {
 	return runJerryJson<ContinueWatchingEntry[]>(["--continue-json"]);
+}
+
+/**
+ * Non-interactive full/filtered AniList list via `--list-json`, for the
+ * "Update Anime Info" command. Pass a status to filter server-side (less
+ * data over the pipe); omit for every status at once.
+ */
+export async function getAnimeList(
+	status?: AniListListStatus,
+): Promise<AnimeListEntry[]> {
+	const args = ["--list-json"];
+	if (status) args.push("--list-status", status);
+	return runJerryJson<AnimeListEntry[]>(args);
+}
+
+/**
+ * Non-interactive partial update (progress/status/score) of an AniList list
+ * entry via `--update-entry-json`. Only pass the fields you want changed;
+ * jerry's SaveMediaListEntry mutation leaves the rest untouched.
+ */
+export async function updateListEntry(
+	mediaId: number,
+	fields: {
+		progress?: number;
+		status?: AniListListStatus;
+		score?: number;
+	},
+): Promise<UpdatedListEntry> {
+	const args = ["--update-entry-json", "--media-id", String(mediaId)];
+	if (fields.progress != null) args.push("--set-progress", String(fields.progress));
+	if (fields.status) args.push("--set-status", fields.status);
+	if (fields.score != null) args.push("--set-score", String(fields.score));
+	return runJerryJson<UpdatedListEntry>(args);
 }
 
 /**

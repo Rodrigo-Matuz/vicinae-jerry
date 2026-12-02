@@ -171,7 +171,7 @@ function AnimeActions({ anime }: { anime: GridAnime }) {
 	);
 }
 
-export default function SearchAnime() {
+export default function WatchNewAnime() {
 	const [query, setQuery] = useState("");
 	const { results, isLoading } = useAnimeSearch(query);
 	const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -185,7 +185,7 @@ export default function SearchAnime() {
 	// unambiguous signal alongside the grid's own highlight.
 	const navigationTitle = selected
 		? `${selected.title}${selected.year ? ` (${selected.year})` : ""}`
-		: "Search Anime";
+		: "Watch New Anime";
 
 	return (
 		<Grid

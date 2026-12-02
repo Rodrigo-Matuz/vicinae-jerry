@@ -66,3 +66,38 @@ export interface ContinueWatchingEntry {
 	coverColor: string | null;
 	status: AnimeStatus;
 }
+
+export type AniListListStatus =
+	| "CURRENT"
+	| "REPEATING"
+	| "COMPLETED"
+	| "PAUSED"
+	| "DROPPED"
+	| "PLANNING";
+
+// Mirrors jerry.sh's list_json() output -- the user's OWN list status/score
+// per entry (not the media's airing status), for the "Update Anime Info"
+// command.
+export interface AnimeListEntry {
+	entryId: number;
+	mediaId: number;
+	title: string;
+	listStatus: AniListListStatus;
+	progress: number;
+	score: number;
+	episodes: number | null;
+	airingStatus: AnimeStatus;
+	coverUrl: string;
+	coverColor: string | null;
+}
+
+// Mirrors jerry.sh's update_entry_json() output.
+export interface UpdatedListEntry {
+	entryId: number;
+	mediaId: number;
+	listStatus: AniListListStatus;
+	score: number;
+	progress: number;
+	title: string;
+	episodes: number | null;
+}
