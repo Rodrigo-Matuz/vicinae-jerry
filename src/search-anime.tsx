@@ -10,7 +10,8 @@ import {
 } from "@vicinae/api";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ensureCoverCached } from "./lib/cover-cache";
-import { JerryCliExecError, searchAnime } from "./lib/jerry-cli";
+import EpisodeList from "./episode-list";
+import { JerryCliExecError, defaultProvider, searchAnime } from "./lib/jerry-cli";
 import type { AnimeSearchResult } from "./lib/types";
 
 interface GridAnime extends AnimeSearchResult {
@@ -87,6 +88,25 @@ function AnimeDetail({ anime }: { anime: GridAnime }) {
 		<Detail
 			markdown={markdown}
 			navigationTitle={anime.title}
+			actions={
+				<ActionPanel>
+					<Action.Push
+						title="Browse Episodes"
+						icon={Icon.Play}
+						target={
+							<EpisodeList
+								mediaId={anime.mediaId}
+								title={anime.title}
+								provider={defaultProvider()}
+							/>
+						}
+					/>
+					<Action.CopyToClipboard
+						title="Copy AniList ID"
+						content={String(anime.mediaId)}
+					/>
+				</ActionPanel>
+			}
 			metadata={
 				<Detail.Metadata>
 					{anime.year && (
@@ -129,6 +149,17 @@ function AnimeActions({ anime }: { anime: GridAnime }) {
 				title="View Details"
 				icon={Icon.Eye}
 				target={<AnimeDetail anime={anime} />}
+			/>
+			<Action.Push
+				title="Browse Episodes"
+				icon={Icon.Play}
+				target={
+					<EpisodeList
+						mediaId={anime.mediaId}
+						title={anime.title}
+						provider={defaultProvider()}
+					/>
+				}
 			/>
 			<ActionPanel.Section>
 				<Action.CopyToClipboard

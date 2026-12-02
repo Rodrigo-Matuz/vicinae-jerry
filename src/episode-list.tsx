@@ -1,0 +1,151 @@
+import { Action, ActionPanel, Icon, List, showToast, Toast } from "@vicinae/api";
+import { useEffect, useState } from "react";
+import { JerryCliExecError, getEpisodes, play } from "./lib/jerry-cli";
+import type { EpisodeCandidate, EpisodesResult } from "./lib/types";
+
+interface Props {
+	mediaId: number;
+	title: string;
+	provider?: string;
+}
+
+function errorMessage(err: unknown): string {
+	if (err instanceof JerryCliExecError) return err.message;
+	if (err instanceof Error) return err.message;
+	return "Unknown error";
+}
+
+/**
+ * Episode list for a resolved AniList media id. `--episodes-json` currently
+ * returns provider SHOW candidates (not individual episodes — AllAnime, like
+ * most providers, exposes a count rather than per-episode titles), so this
+ * view shows: pick the right show candidate, then pick an episode number
+ * from 1..episodeCount. See docs/plan.md §1.3/§2.2 for the schema notes and
+ * why a true per-episode list isn't available from AllAnime.
+ */
+export default function EpisodeList({ mediaId, title, provider }: Props) {
+	const [data, setData] = useState<EpisodesResult | null>(null);
+	const [isLoading, setIsLoading] = useState(true);
+	const [selectedShowId, setSelectedShowId] = useState<string | null>(null);
+
+	useEffect(() => {
+		let cancelled = false;
+		setIsLoading(true);
+		getEpisodes(mediaId, provider)
+			.then((result) => {
+				if (cancelled) return;
+				setData(result);
+				if (result.candidates.length === 1) {
+					setSelectedShowId(result.candidates[0].providerShowId);
+				}
+			})
+			.catch((err) => {
+				if (cancelled) return;
+				showToast({
+					title: "Could not resolve episodes",
+					message: errorMessage(err),
+					style: Toast.Style.Failure,
+				});
+			})
+			.finally(() => {
+				if (!cancelled) setIsLoading(false);
+			});
+		return () => {
+			cancelled = true;
+		};
+	}, [mediaId, provider]);
+
+	const selectedCandidate: EpisodeCandidate | undefined = data?.candidates.find(
+		(c) => c.providerShowId === selectedShowId,
+	);
+
+	async function handlePlay(episodeNumber: number) {
+		if (!selectedCandidate || !data) return;
+		const toast = await showToast({
+			title: "Launching mpv…",
+			style: Toast.Style.Animated,
+		});
+		try {
+			await play({
+				mediaId,
+				provider: data.provider,
+				episodeId: selectedCandidate.providerShowId,
+				episodeNumber,
+				episodesTotal: selectedCandidate.episodeCount,
+			});
+			toast.style = Toast.Style.Success;
+			toast.title = `Playing episode ${episodeNumber}`;
+		} catch (err) {
+			toast.style = Toast.Style.Failure;
+			toast.title = "Playback failed";
+			toast.message = errorMessage(err);
+		}
+	}
+
+	// Step 1: no show candidate picked yet (or more than one match) — let the
+	// user disambiguate first, same as the interactive flow's launcher() prompt.
+	if (!selectedCandidate) {
+		return (
+			<List isLoading={isLoading} navigationTitle={title}>
+				{(data?.candidates ?? []).length === 0 && !isLoading ? (
+					<List.EmptyView
+						icon={Icon.Exclamationmark}
+						title="No episode sources found"
+					/>
+				) : (
+					data?.candidates.map((c) => (
+						<List.Item
+							key={c.providerShowId}
+							title={c.title}
+							subtitle={
+								c.episodeCount != null ? `${c.episodeCount} episodes` : undefined
+							}
+							icon={Icon.NumberedList}
+							actions={
+								<ActionPanel>
+									<Action
+										title="Select"
+										icon={Icon.ArrowRight}
+										onAction={() => setSelectedShowId(c.providerShowId)}
+									/>
+								</ActionPanel>
+							}
+						/>
+					))
+				)}
+			</List>
+		);
+	}
+
+	// Step 2: episode number list for the selected show candidate.
+	const episodeCount = selectedCandidate.episodeCount ?? 0;
+	const episodeNumbers = Array.from({ length: episodeCount }, (_, i) => i + 1);
+
+	return (
+		<List navigationTitle={`${title} — ${selectedCandidate.title}`}>
+			{episodeNumbers.length === 0 ? (
+				<List.EmptyView
+					icon={Icon.Exclamationmark}
+					title="No episode count reported by this provider"
+				/>
+			) : (
+				episodeNumbers.map((n) => (
+					<List.Item
+						key={n}
+						title={`Episode ${n}`}
+						icon={Icon.Play}
+						actions={
+							<ActionPanel>
+								<Action
+									title="Play"
+									icon={Icon.Play}
+									onAction={() => handlePlay(n)}
+								/>
+							</ActionPanel>
+						}
+					/>
+				))
+			)}
+		</List>
+	);
+}

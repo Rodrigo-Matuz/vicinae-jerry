@@ -31,3 +31,25 @@ export interface JerryCliError {
 	error: string;
 	raw?: string;
 }
+
+export interface EpisodeCandidate {
+	providerShowId: string;
+	title: string;
+	episodeCount: number | null;
+}
+
+export interface EpisodesResult {
+	mediaId: number;
+	provider: string;
+	title: string;
+	candidates: EpisodeCandidate[];
+}
+
+export interface PlaybackTarget {
+	mediaId: number;
+	provider: string;
+	episodeId: string;
+	episodeNumber: number;
+	episodesTotal: number | null;
+	translationType?: "sub" | "dub";
+}

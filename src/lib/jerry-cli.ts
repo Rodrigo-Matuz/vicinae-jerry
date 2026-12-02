@@ -1,10 +1,15 @@
 // Thin wrapper around the forked `jerry` binary. This is the ONLY place in
 // the extension that shells out to jerry; everything else deals in typed
 // JS objects. See ../../docs/plan.md for the overall architecture.
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
 import { getPreferenceValues } from "@vicinae/api";
-import type { AnimeSearchResult, JerryCliError } from "./types";
+import type {
+	AnimeSearchResult,
+	EpisodesResult,
+	JerryCliError,
+	PlaybackTarget,
+} from "./types";
 
 const execFileAsync = promisify(execFile);
 
@@ -64,6 +69,104 @@ async function runJerryJson<T>(args: string[]): Promise<T> {
 export async function searchAnime(query: string): Promise<AnimeSearchResult[]> {
 	if (!query.trim()) return [];
 	return runJerryJson<AnimeSearchResult[]>(["--search-json", query]);
+}
+
+/**
+ * Non-interactive episode-candidate resolution via `--episodes-json`.
+ * Currently allanime-only on the fork side; other providers return a
+ * JerryCliError which surfaces as a thrown JerryCliExecError here.
+ */
+export async function getEpisodes(
+	mediaId: number,
+	provider: string = defaultProvider(),
+): Promise<EpisodesResult> {
+	return runJerryJson<EpisodesResult>([
+		"--episodes-json",
+		"--media-id",
+		String(mediaId),
+		"--provider",
+		provider,
+	]);
+}
+
+/**
+ * Launches mpv via the fork's `--play` flag. `jerry.sh`'s mpv playback path
+ * (play_video()) blocks the whole script in the foreground until mpv exits
+ * (then writes resume-position history) — so this process is intentionally
+ * spawned DETACHED and unref()'d rather than execFile'd: a typical episode
+ * runs 20+ minutes and must not be killed by an RPC timeout or by Vicinae's
+ * extension host exiting. Errors occurring before mpv actually launches
+ * (bad media-id, missing jerry, provider error) are still caught by reading
+ * a short grace-period of stderr.
+ */
+export async function play(target: PlaybackTarget): Promise<void> {
+	const args = [
+		"--play",
+		"--media-id",
+		String(target.mediaId),
+		"--provider",
+		target.provider,
+		"--episode-id",
+		target.episodeId,
+		"--episode-number",
+		String(target.episodeNumber),
+	];
+	if (target.episodesTotal != null) {
+		args.push("--episodes-total", String(target.episodesTotal));
+	}
+	if (target.translationType) {
+		args.push("--translation-type", target.translationType);
+	}
+	const bin = binaryPath();
+
+	return new Promise<void>((resolve, reject) => {
+		const child = spawn(bin, args, {
+			detached: true,
+			stdio: ["ignore", "ignore", "pipe"],
+		});
+
+		let stderrBuf = "";
+		let settled = false;
+		child.stderr?.on("data", (chunk) => {
+			stderrBuf += chunk.toString();
+		});
+
+		const graceTimer = setTimeout(() => {
+			if (settled) return;
+			settled = true;
+			child.unref();
+			resolve();
+		}, 4000);
+
+		child.once("error", (err) => {
+			if (settled) return;
+			settled = true;
+			clearTimeout(graceTimer);
+			reject(new JerryCliExecError(err.message, stderrBuf));
+		});
+
+		child.once("exit", (code) => {
+			if (settled) return;
+			settled = true;
+			clearTimeout(graceTimer);
+			if (code !== 0) {
+				let parsedError: JerryCliError | undefined;
+				try {
+					parsedError = JSON.parse(stderrBuf.trim().split("\n").pop() ?? "");
+				} catch {
+					// not JSON — fall through to the raw stderr below.
+				}
+				reject(
+					new JerryCliExecError(
+						parsedError?.error ?? `jerry --play exited with code ${code}`,
+						stderrBuf,
+					),
+				);
+			} else {
+				resolve();
+			}
+		});
+	});
 }
 
 export { JerryCliExecError };

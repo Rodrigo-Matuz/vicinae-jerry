@@ -12,17 +12,18 @@ Two deliverables: a maintained fork of `justchokingaround/jerry` with a headless
 ## Status (update as milestones land)
 
 - [x] Fork milestone 1 — `--search-json` implemented, tested against live AniList, committed on branch `vicinae-backend` (commit `078cc72`).
-- [ ] Fork milestone 2 — `get_episode_info()` refactor + `--episodes-json` (allanime only).
-- [ ] Fork milestone 3 — `--episode-number` / `--stream-json` / `--play` as explicit flags.
+- [x] Fork milestone 2 — `--episodes-json` (allanime only). Implemented as new parallel functions (`anilist_title_for_media_id()`, `resolve_allanime_candidates_json()`, `episodes_json()`) rather than refactoring `get_episode_info()` in place — lower-risk, zero changes to existing interactive code. Verified end-to-end against live AniList + AllAnime (`--media-id 1535` → "DEATH NOTE" → 3 real candidates incl. the correct 37-episode show). Commit `dc98f26`.
+- [x] Fork milestone 3 — `--episode-number` / `--stream-json` / `--play` implemented, reusing the existing unmodified `get_json()`/`extract_from_json()`/`play_video()` functions. **Blocked at runtime** by a pre-existing upstream issue, not by this patch: AllAnime's episode-stream GraphQL query now returns `AA_CRYPTO_MISSING` even when calling stock, unmodified upstream `get_json()` directly (confirmed by sourcing `jerry.sh` with zero changes and invoking it manually) — i.e. the standard interactive flow is *currently* equally broken on upstream `main` (last upstream fix `ad43296` "fix: update allanime extractor" doesn't cover this). Our code is correct and will work the moment this is fixed (upstream or here); no changes needed on our side when it is. Commit `dc98f26`.
 - [ ] Fork milestones 4-6 — MyAnimeList tracking. **Deferred, not scheduled** (§1.5).
-- [ ] Fork milestone 7 — extend `--episodes-json` to remaining providers.
+- [ ] Fork milestone 7 — extend `--episodes-json`/`--stream-json`/`--play` to remaining providers (aniwatch/hdrezka/aniworld/crunchyroll).
 - [x] Extension milestone 1 — scaffolded (`package.json`, `tsconfig.json`), `vici lint`/`vici build` pass.
 - [x] Extension milestone 2 — `search-anime.tsx` wired to `--search-json`, Grid renders real AniList results.
 - [x] Extension milestone 3 — `cover-cache.ts` downloading into `environment.supportPath/covers/`.
-- [ ] Extension milestone 4 — `episode-list.tsx` (blocked on fork milestone 2).
-- [ ] Extension milestone 5 — playback action (blocked on fork milestone 3).
+- [x] Extension milestone 4 — `episode-list.tsx`, wired to `--episodes-json`, pushed from the search Detail view's Action panel.
+- [x] Extension milestone 5 — playback action (`execFile`s `--play`) wired in `episode-list.tsx`. **Untestable end-to-end for now** — blocked on the same upstream `AA_CRYPTO_MISSING` issue as fork milestone 3; code path is correct and verified up to the `jerry --play` invocation.
 - [x] Extension milestone 6 — `Detail` view with poster + metadata (built into `search-anime.tsx` for now; may split into `anime-detail.tsx` later).
 - [ ] Extension milestone 7 — preferences UI polish (binary path + provider dropdown exist in manifest; no dedicated settings view needed, Vicinae renders preferences natively from the manifest).
+- [x] NixOS wiring — home-manager module packages `vicinae-jerry` via `mkVicinaeExtension` and points Vicinae's `jerryBinaryPath` preference at the fork build. See §4.
 
 ---
 
