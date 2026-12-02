@@ -9,6 +9,7 @@ import {
 	Toast,
 } from "@vicinae/api";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CopyAniListIdAction } from "./lib/copy-id-action";
 import { ensureCoverCached } from "./lib/cover-cache";
 import EpisodeList from "./episode-list";
 import { JerryCliExecError, defaultProvider, searchAnime } from "./lib/jerry-cli";
@@ -101,10 +102,7 @@ function AnimeDetail({ anime }: { anime: GridAnime }) {
 							/>
 						}
 					/>
-					<Action.CopyToClipboard
-						title="Copy AniList ID"
-						content={String(anime.mediaId)}
-					/>
+					<CopyAniListIdAction mediaId={anime.mediaId} />
 				</ActionPanel>
 			}
 			metadata={
@@ -162,10 +160,7 @@ function AnimeActions({ anime }: { anime: GridAnime }) {
 				}
 			/>
 			<ActionPanel.Section>
-				<Action.CopyToClipboard
-					title="Copy AniList ID"
-					content={String(anime.mediaId)}
-				/>
+				<CopyAniListIdAction mediaId={anime.mediaId} />
 			</ActionPanel.Section>
 		</ActionPanel>
 	);

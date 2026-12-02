@@ -15,6 +15,7 @@ import {
 	useNavigation,
 } from "@vicinae/api";
 import { useCallback, useEffect, useState } from "react";
+import { CopyAniListIdAction } from "./lib/copy-id-action";
 import { ensureCoverCached } from "./lib/cover-cache";
 import { JerryCliExecError, getAnimeList, updateListEntry } from "./lib/jerry-cli";
 import type { AniListListStatus, AnimeListEntry } from "./lib/types";
@@ -229,7 +230,7 @@ export default function UpdateAnimeInfo() {
 									}
 								/>
 								<ActionPanel.Section>
-									<Action.CopyToClipboard title="Copy AniList ID" content={String(entry.mediaId)} />
+									<CopyAniListIdAction mediaId={entry.mediaId} />
 								</ActionPanel.Section>
 							</ActionPanel>
 						}

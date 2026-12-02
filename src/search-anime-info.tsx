@@ -5,6 +5,7 @@
 // metadata (staff, studios, etc) later without touching the watch flow.
 import { Action, ActionPanel, Color, Detail, Grid, Icon, showToast, Toast } from "@vicinae/api";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CopyAniListIdAction } from "./lib/copy-id-action";
 import { ensureCoverCached } from "./lib/cover-cache";
 import { JerryCliExecError, searchAnime } from "./lib/jerry-cli";
 import type { AnimeSearchResult } from "./lib/types";
@@ -83,10 +84,7 @@ function AnimeInfoDetail({ anime }: { anime: GridAnime }) {
 			navigationTitle={anime.title}
 			actions={
 				<ActionPanel>
-					<Action.CopyToClipboard
-						title="Copy AniList ID"
-						content={String(anime.mediaId)}
-					/>
+					<CopyAniListIdAction mediaId={anime.mediaId} />
 				</ActionPanel>
 			}
 			metadata={
@@ -187,10 +185,7 @@ export default function SearchAnimeInfo() {
 									target={<AnimeInfoDetail anime={anime} />}
 								/>
 								<ActionPanel.Section>
-									<Action.CopyToClipboard
-										title="Copy AniList ID"
-										content={String(anime.mediaId)}
-									/>
+									<CopyAniListIdAction mediaId={anime.mediaId} />
 								</ActionPanel.Section>
 							</ActionPanel>
 						}

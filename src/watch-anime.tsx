@@ -7,6 +7,7 @@ import {
 	Toast,
 } from "@vicinae/api";
 import { useEffect, useState } from "react";
+import { CopyAniListIdAction } from "./lib/copy-id-action";
 import EpisodeList from "./episode-list";
 import {
 	JerryCliExecError,
@@ -131,10 +132,7 @@ export default function WatchAnime() {
 									}
 								/>
 								<ActionPanel.Section>
-									<Action.CopyToClipboard
-										title="Copy AniList ID"
-										content={String(entry.mediaId)}
-									/>
+									<CopyAniListIdAction mediaId={entry.mediaId} />
 								</ActionPanel.Section>
 							</ActionPanel>
 						}
